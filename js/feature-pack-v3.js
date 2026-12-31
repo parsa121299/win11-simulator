@@ -14,12 +14,31 @@
     appstore:{title:"LIKO App Center",icon:"fa-solid fa-bag-shopping",color:"#35a7a0"}
   });
   PINNED_APPS.unshift("game3d","appstore");
+  function registerInstalledApps(){
+    readInstalled().forEach(id=>{
+      const app=catalog.find(item=>item.id===id);if(!app)return;
+      APPS[id]={title:app.name,icon:app.icon,color:"#3987e7"};
+      if(!PINNED_APPS.includes(id))PINNED_APPS.push(id);
+    });
+  }
+  registerInstalledApps();
   const previousRender = renderApp;
   renderApp = function(id,body,record) {
     if(id==="appstore"){ renderStoreV3(body); return; }
     if(id==="game3d"){ renderGameV3(body); return; }
+    if(catalog.some(app=>app.id===id)&&readInstalled().includes(id)){renderCatalogApp(id,body);return;}
     previousRender(id,body,record);
   };
+  function renderCatalogApp(id,body){
+    const data=catalog.find(app=>app.id===id);
+    const views={
+      arcade:'<h2>LIKO Arcade</h2><p>بازی‌ها در حال آماده‌سازی هستند. بخش بازی سه‌بعدی را از Start باز کن.</p><button class="app-action" data-launch3d>اجرای 3D Explorer</button>',
+      weather:'<h2>Weather Desk</h2><p>داشبورد نمونه؛ داده‌ها واقعی و زنده نیستند.</p><div class="weather-demo">☀️ <strong>24°</strong><span>آفتابی · نمایشی</span></div>',
+      reader:'<h2>Reader</h2><textarea class="reader-demo" placeholder="متن دلخواهت را اینجا وارد کن..."></textarea><p>متن در همین پنجره قابل ویرایش است.</p>'
+    };
+    body.innerHTML='<div class="installed-mini-app">'+(views[id]||'<h2>'+data.name+'</h2>')+'</div>';
+    body.querySelector("[data-launch3d]")?.addEventListener("click",()=>openApp("game3d"));
+  }
   function renderStoreV3(body){
     const installed=readInstalled();
     body.innerHTML='<div class="liko-store"><header><div><h2>LIKO App Center</h2><p>برنامه‌های کوچک مخصوص دسکتاپ LIKO</p></div><span class="store-count"></span></header><div class="store-list"></div><p class="store-footnote">این فروشگاه برنامه‌های وب داخلی شبیه‌ساز را نصب می‌کند؛ نصب فایل‌های EXE یا APK در مرورگر امکان‌پذیر نیست.</p></div>';
@@ -35,7 +54,10 @@
         const next=readInstalled().filter(x=>x!==app.id);
         if(!isOn)next.push(app.id);
         if(!saveInstalled(next)){toast("فضای ذخیره‌سازی در دسترس نیست.");return;}
-        toast(isOn?"برنامه حذف شد.":"برنامه نصب شد.");renderStoreV3(body);
+        if(isOn){delete APPS[app.id];const index=PINNED_APPS.indexOf(app.id);if(index>=0)PINNED_APPS.splice(index,1);}
+        else{APPS[app.id]={title:app.name,icon:app.icon,color:"#3987e7"};if(!PINNED_APPS.includes(app.id))PINNED_APPS.push(app.id);}
+        renderPinnedApps();renderSearchResults("");
+        toast(isOn?"برنامه حذف شد.":"برنامه نصب شد و به Start اضافه شد.");renderStoreV3(body);
       });list.appendChild(card);
     });
   }
@@ -89,7 +111,7 @@
     document.body.appendChild(button);
   }
   if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
-  window.LIKODesktopV3=Object.freeze({version:"3.0",installedApps:readInstalled});
+  window.LIKODesktopV3=Object.freeze({version:"3.0",installedApps:readInstalled,open:id=>openApp(id)});
   renderPinnedApps();renderSearchResults("");
   console.info("LIKO Desktop 3.0 ready");
 })();
