@@ -2,7 +2,7 @@
 (() => {
  window.LIKOApps=window.LIKOApps||{};
  window.LIKOApps.calendar=body=>{
-  let cursor=new Date();cursor.setDate(1);const fa=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{year:"numeric",month:"long"});const dayFmt=new Intl.DateTimeFormat("fa-IR-u-ca-persian",{day:"numeric"});
+  let cursor=new Date();cursor.setDate(1);const fa=new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{year:"numeric",month:"long"});const dayFmt=new Intl.DateTimeFormat("fa-IR-u-ca-gregory",{day:"numeric"});
   const today=new Date();let selected=new Date(today);
   body.innerHTML='<div class="feature-app calendar-app"><header class="feature-heading"><div><span class="eyebrow">TIME & PLANNING</span><h2>Calendar</h2><p>تقویم تعاملی با تاریخ امروز</p></div><div class="calendar-nav"><button id="calPrev" aria-label="ماه قبل"><i class="fa-solid fa-chevron-right"></i></button><strong id="calMonth"></strong><button id="calNext" aria-label="ماه بعد"><i class="fa-solid fa-chevron-left"></i></button></div></header><div class="calendar-layout"><section class="calendar-card"><div class="calendar-weekdays" id="calWeekdays"></div><div class="calendar-days" id="calDays"></div></section><aside class="calendar-side"><span class="eyebrow">SELECTED DAY</span><strong id="calSelected"></strong><p id="calHint">برای انتخاب یک روز روی آن بزن.</p><button class="feature-secondary" id="calToday">رفتن به امروز</button></aside></div></div>';
   const days=body.querySelector("#calDays"),month=body.querySelector("#calMonth");const weekdays=["ش","ی","د","س","چ","پ","ج"];

@@ -123,16 +123,26 @@ No backend server is required for the basic static version.
 
 ## 📂 Project Structure
 
-The project uses a simple five-file structure:
+The project keeps the desktop core at the root and groups feature scripts and styles into dedicated folders:
 
 ```text
 LIKO-Windows-11-Simulator/
-│
-├── index.html       # Main desktop interface
-├── style.css        # Visual design and animations
-├── app.js           # Desktop and application logic
-├── filesystem.js    # Simulated file system
-└── manifest.json    # Web app metadata
+├── index.html
+├── app.js
+├── filesystem.js
+├── style.css
+├── manifest.json
+├── js/
+│   ├── feature-pack.js
+│   └── apps/
+│       ├── notes.js
+│       ├── calendar.js
+│       ├── paint.js
+│       └── monitor.js
+└── styles/
+    ├── visual-upgrade.css
+    ├── apps.css
+    └── mobile.css
 ```
 
 ### 🧠 What Does Each File Do?
