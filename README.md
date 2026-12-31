@@ -390,3 +390,15 @@ future improvements.
 *Explore. Experiment. Build.*
 
 </div>
+
+## Version 2.0 — Modular Feature Pack
+
+- Sticky Notes with local browser persistence.
+- Interactive Persian calendar with month navigation.
+- Paint Studio with touch/mouse drawing and PNG export.
+- Task Manager with clearly labeled simulated resource meters.
+- Modular application scripts in `js/apps/` and separated styles in `styles/`.
+- Keyboard shortcuts: `Ctrl+Shift+N` (Sticky Notes), `Ctrl+Shift+P` (Paint).
+- Reduced-motion support and responsive app layouts.
+
+Resource figures in Task Manager are illustrative only; this simulator does not read actual device CPU or memory usage.

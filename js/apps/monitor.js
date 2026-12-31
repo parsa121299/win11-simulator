@@ -1,0 +1,9 @@
+"use strict";
+(() => {
+ window.LIKOApps=window.LIKOApps||{};
+ window.LIKOApps.monitor=body=>{
+  body.innerHTML='<div class="feature-app monitor-app"><header class="feature-heading"><div><span class="eyebrow">SYSTEM INSIGHTS</span><h2>Task Manager</h2><p>نمایشگر آزمایشی منابع شبیه‌ساز؛ نه آمار واقعی دستگاه</p></div><span class="live-pill"><i></i> DEMO LIVE</span></header><div class="monitor-stats"><article><span>CPU</span><strong id="cpuValue">18%</strong><div class="meter"><i id="cpuBar"></i></div></article><article><span>Memory</span><strong id="memValue">42%</strong><div class="meter"><i id="memBar"></i></div></article><article><span>Browser load</span><strong id="loadValue">3.2</strong><div class="meter"><i id="loadBar"></i></div></article></div><section class="process-card"><h3>Running simulator apps</h3><div id="processRows"></div></section><p class="feature-footnote">اعداد نمایشی‌اند و به سخت‌افزار واقعی دسترسی ندارند.</p></div>';
+  const update=()=>{const cpu=12+Math.round(Math.random()*42),mem=28+Math.round(Math.random()*38),load=(1+Math.random()*5).toFixed(1);body.querySelector("#cpuValue").textContent=cpu+"%";body.querySelector("#memValue").textContent=mem+"%";body.querySelector("#loadValue").textContent=load;body.querySelector("#cpuBar").style.width=cpu+"%";body.querySelector("#memBar").style.width=mem+"%";body.querySelector("#loadBar").style.width=(Number(load)*12)+"%";const rows=body.querySelector("#processRows");rows.replaceChildren();const open=window.LIKODesktop?.getOpenApps?.()||["Desktop Shell"];open.forEach((name,i)=>{const row=document.createElement("div");row.className="process-row";const n=document.createElement("span");n.textContent=name;const s=document.createElement("small");s.textContent=(18+i*7)+" MB";row.append(n,s);rows.append(row)})};
+  update();const timer=setInterval(()=>{if(!body.isConnected){clearInterval(timer);return}update()},2200);
+ };
+})();

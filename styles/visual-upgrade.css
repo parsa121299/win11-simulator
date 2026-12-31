@@ -1,0 +1,12 @@
+:root{--accent:#4c8bf5;--accent-soft:color-mix(in srgb,var(--accent) 12%,white)}
+button{transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+button:active{transform:scale(.97)}
+.app-window{animation:window-enter .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes window-enter{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.taskbar{backdrop-filter:blur(24px) saturate(1.35);border-top:1px solid rgba(255,255,255,.28)}
+.start-menu,.quick-panel,.search-panel{backdrop-filter:blur(28px) saturate(1.4);box-shadow:0 22px 70px rgba(0,0,0,.26)}
+.desktop-icon.selected{background:rgba(90,155,245,.24);outline:1px solid rgba(255,255,255,.32);border-radius:9px}
+.taskbar-button:focus-visible,.taskbar-search-button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app-action:hover,.feature-secondary:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
