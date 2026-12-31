@@ -425,9 +425,11 @@ function renderTaskbarApps() {
 
         button.appendChild(icon);
 
-        if (record.window.classList.contains("minimized")) {
-            button.classList.remove("active");
-        }
+        button.classList.toggle(
+            "active",
+            activeWindowId === id &&
+                !record.window.classList.contains("minimized")
+        );
 
         button.addEventListener("click", () => {
             if (
