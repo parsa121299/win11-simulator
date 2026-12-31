@@ -10,3 +10,5 @@ Notes:
 - Browser security does not permit installing arbitrary EXE/APK files into the simulator.
 - Landscape locking depends on browser/device support; the orientation gate remains as a fallback.
 - The 3D scene loads Three.js from jsDelivr and therefore needs internet on first load.
+
+Deployment is configured through the repository's GitHub Pages workflow.
