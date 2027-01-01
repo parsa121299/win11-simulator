@@ -1947,3 +1947,11 @@ body.dark-mode .notepad-status {
         height: 32px;
     }
 }
+
+/* LIKO CMD */
+.liko-cmd{height:100%;min-height:320px;overflow:auto;padding:16px;background:#0b1018;color:#d7fbe4;font:14px/1.55 Consolas,"Courier New",monospace;direction:ltr;text-align:left;box-sizing:border-box}
+.liko-cmd-banner{color:#d7e4f5;margin-bottom:16px}
+.liko-cmd-output{white-space:pre-wrap;overflow-wrap:anywhere}
+.liko-cmd-form{display:flex;align-items:baseline;gap:7px;margin-top:7px}
+.liko-cmd-prompt{flex:none;color:#80e6a7;white-space:pre}
+.liko-cmd-input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#f5fff8;font:inherit;caret-color:#80e6a7}
