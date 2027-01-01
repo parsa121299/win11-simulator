@@ -721,7 +721,7 @@ function renderApp(appId, body, record) {
             break;
 
         case "terminal":
-            renderTerminal(body);
+            renderTerminal(body, record);
             break;
 
         case "about":
@@ -1636,7 +1636,7 @@ function renderRecycle(body) {
 
 /* ---------- TERMINAL ---------- */
 
-function renderTerminal(body) {
+function renderTerminal(body, record) {
     body.innerHTML = `
         <div class="liko-cmd">
             <div class="liko-cmd-banner">Microsoft Windows [Version 11.0.19045.2006]<br>(c) Microsoft Corporation. All rights reserved.</div>
