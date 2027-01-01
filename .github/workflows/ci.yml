@@ -49,8 +49,10 @@ jobs:
             const rel = (tag.match(/\brel=["']([^"']+)["']/i) || [])[1] || '';
             if (!isScript && !(isLink && /stylesheet|manifest|icon/i.test(rel))) continue;
 
-            const attr = isScript ? 'src' : 'href';
-            const value = (tag.match(new RegExp('\\b' + attr + '=["\\']([^"\\']+)["\\']', 'i')) || [])[1];
+            const match = isScript
+              ? tag.match(/\bsrc=["']([^"']+)["']/i)
+              : tag.match(/\bhref=["']([^"']+)["']/i);
+            const value = match && match[1];
             if (!value || /^(?:https?:)?\/\//i.test(value) || /^(?:data:|mailto:|#|javascript:)/i.test(value)) continue;
 
             const localPath = decodeURIComponent(value.split(/[?#]/, 1)[0]);
