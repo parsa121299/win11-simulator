@@ -567,6 +567,19 @@
         });
     }
 
+    function validateTrashItem(item) {
+        if (!item || typeof item !== "object" ||
+            typeof item.deletedAt !== "string" ||
+            typeof item.originalPath !== "string" ||
+            !item.originalPath.startsWith("/") ||
+            !item.node || typeof item.node !== "object") return false;
+        if (item.node.type === "directory") return validateDirectory(item.node, false);
+        return item.node.type === "file" &&
+            typeof item.node.name === "string" &&
+            typeof item.node.id === "string" &&
+            typeof item.node.content === "string";
+    }
+
     function exportBackup() {
         return JSON.stringify({
             app: "LIKO Desktop",
@@ -588,7 +601,8 @@
             backup.version !== VERSION || !backup.state ||
             backup.state.version !== VERSION ||
             !validateDirectory(backup.state.root, true) ||
-            !Array.isArray(backup.state.trash)) {
+            !Array.isArray(backup.state.trash) ||
+            !backup.state.trash.every(validateTrashItem)) {
             throw new Error("ساختار فایل پشتیبان با فایل‌سیستم LIKO سازگار نیست.");
         }
         state = backup.state;
