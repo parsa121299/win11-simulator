@@ -79,6 +79,12 @@ const APPS = {
         title: "About LIKO",
         icon: "fa-solid fa-circle-info",
         color: "#4388e9"
+    },
+
+    help: {
+        title: "Keyboard Help",
+        icon: "fa-solid fa-keyboard",
+        color: "#2e9d83"
     }
 };
 
@@ -93,7 +99,8 @@ const PINNED_APPS = [
     "thispc",
     "recycle",
     "terminal",
-    "about"
+    "about",
+    "help"
 ];
 
 
@@ -726,6 +733,10 @@ function renderApp(appId, body, record) {
 
         case "about":
             renderAbout(body);
+            break;
+
+        case "help":
+            renderHelp(body);
             break;
 
         default:
@@ -1711,6 +1722,34 @@ function renderTerminal(body, record) {
     input.focus();
 }
 
+/* ---------- KEYBOARD HELP ---------- */
+
+function renderHelp(body) {
+    body.innerHTML = `
+        <div class="help-content">
+            <div class="help-hero">
+                <i class="fa-solid fa-keyboard"></i>
+                <div>
+                    <h2>میان‌برهای صفحه‌کلید</h2>
+                    <p>با این کلیدها سریع‌تر در LIKO Desktop حرکت کن.</p>
+                </div>
+            </div>
+
+            <div class="help-shortcut-list">
+                <div class="help-shortcut"><div><strong>بازکردن منوی Start</strong><small>نمایش منوی برنامه‌ها</small></div><span class="help-keys"><kbd>Ctrl</kbd> + <kbd>Esc</kbd></span></div>
+                <div class="help-shortcut"><div><strong>بستن پنجرهٔ فعال</strong><small>فقط پنجرهٔ شبیه‌ساز را می‌بندد</small></div><span class="help-keys"><kbd>Alt</kbd> + <kbd>F4</kbd></span></div>
+                <div class="help-shortcut"><div><strong>نمایش منوی زمینه</strong><small>بازکردن منوی کلیک راست</small></div><span class="help-keys"><kbd>Shift</kbd> + <kbd>F10</kbd></span></div>
+                <div class="help-shortcut"><div><strong>رفتن به نوار آدرس مرورگر</strong><small>وقتی پنجرهٔ Browser فعال است</small></div><span class="help-keys"><kbd>Ctrl</kbd> + <kbd>L</kbd></span></div>
+                <div class="help-shortcut"><div><strong>بستن پنل‌های باز</strong><small>Start، جست‌وجو و تنظیمات سریع</small></div><span class="help-keys"><kbd>Esc</kbd></span></div>
+                <div class="help-shortcut"><div><strong>بازکردن همین راهنما</strong><small>نمایش فهرست میان‌برها</small></div><span class="help-keys"><kbd>F1</kbd></span></div>
+            </div>
+
+            <p class="help-note">این میان‌برها در محیط شبیه‌ساز اجرا می‌شوند و جایگزین میان‌برهای سیستم‌عامل واقعی نیستند.</p>
+        </div>
+    `;
+}
+
+
 /* ---------- ABOUT ---------- */
 
 function renderAbout(body) {
@@ -1833,6 +1872,12 @@ desktop.addEventListener("click", event => {
 /* ---------- KEYBOARD SHORTCUTS ---------- */
 
 document.addEventListener("keydown", event => {
+    if (event.key === "F1") {
+        event.preventDefault();
+        openApp("help");
+        return;
+    }
+
     if (event.key === "Escape") {
         closePanels();
     }
