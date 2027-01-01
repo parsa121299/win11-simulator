@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  if (!window.APPS || typeof renderApp !== "function") return;
+  if (typeof APPS === "undefined" || typeof renderApp !== "function") return;
   Object.assign(APPS, {
     taskmanager:{title:"Task Manager",icon:"fa-solid fa-chart-simple",color:"#25a6a0"},
     clipboard:{title:"Clipboard",icon:"fa-solid fa-clipboard",color:"#d99b45"}
@@ -17,7 +17,7 @@
     body.innerHTML = '<div class="v4-app"><div class="v4-heading"><div><h2>Task Manager</h2><p>مدیریت برنامه‌های باز در شبیه‌ساز</p></div><span class="v4-live">LIVE</span></div><div class="v4-stats"><div><small>برنامه‌ها</small><b id="v4-app-count">0</b></div><div><small>پنجره‌های باز</small><b id="v4-window-count">0</b></div><div><small>وضعیت</small><b>عادی</b></div></div><h3>فهرست برنامه‌ها</h3><div class="v4-processes"></div><p class="v4-note">این بخش فقط پنجره‌های شبیه‌ساز را مدیریت می‌کند و به فرایندهای واقعی دستگاه دسترسی ندارد.</p></div>';
     body.querySelector("#v4-app-count").textContent = apps.length;
     const list = body.querySelector(".v4-processes");
-    const windows = [...(window.openWindows?.values?.() || [])];
+    const windows = [...(document.querySelector("#windowsArea")?.children || [])];
     body.querySelector("#v4-window-count").textContent = windows.length;
     apps.forEach(([id, app]) => {
       const row = document.createElement("div"); row.className = "v4-process";
