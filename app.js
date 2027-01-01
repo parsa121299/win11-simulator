@@ -1687,7 +1687,7 @@ function renderTerminal(body, record) {
             closeWindow(record.id);
             return;
         } else if (result !== "") {
-            String(result).split("\\n").forEach(print);
+            String(result).split(/\r?\n/).forEach(print);
         }
 
         updatePrompt();
