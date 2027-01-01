@@ -301,11 +301,11 @@
 
         calculate(expression) {
             const source = String(expression || "").replace(/\s/g, "");
-            if (!source || !/^[\d.+*/%()-]+$/.test(source)) {
+            if (!source || !/^[\d.+*\/%()-]+$/.test(source)) {
                 return "Usage: calc <numbers and + - * / %>";
             }
 
-            const tokens = source.match(/\d+(?:\.\d+)?|[()+*/%-]/g) || [];
+            const tokens = source.match(/\d+(?:\.\d+)?|[()+*\/%-]/g) || [];
             if (tokens.join("") !== source) return "Invalid expression.";
 
             let position = 0;
