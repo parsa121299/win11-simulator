@@ -70,7 +70,24 @@
                             ? new Date().toLocaleString()
                             : "Usage: datetime now";
                     case "pwd":
+                    case "path":
                         return this.currentPath;
+                    case "hostname":
+                        return "LKwinSimu";
+                    case "vol":
+                        return "Volume in drive C is LIKO";
+                    case "ren":
+                    case "rename":
+                        return this.renamePath(args[0], args[1]);
+                    case "copy":
+                        return this.copyFile(args[0], args[1]);
+                    case "move":
+                        return this.movePath(args[0], args[1]);
+                    case "del":
+                    case "erase":
+                    case "rmdir":
+                    case "rd":
+                        return this.removePath(args[0]);
                     case "cd":
                         return this.changeDirectory(args[0]);
                     case "dir":
@@ -86,9 +103,6 @@
                         return args.join(" ");
                     case "touch":
                         return this.createFile(args[0]);
-                    case "del":
-                    case "erase":
-                        return "برای جلوگیری از حذف تصادفی، دستور حذف در این نسخه فعال نیست.";
                     default:
                         return "'" + command + "' is not recognized as an internal or external command.\nType help for a list of commands.";
                 }
@@ -111,7 +125,14 @@
                 "touch <file>  Create an empty file",
                 "echo <text>   Print text",
                 "echo hi > a.txt  Write text to a file",
-                "pwd           Show virtual path",
+                "pwd / path    Show current virtual path",
+                "ren old new   Rename a file or folder",
+                "copy a b      Copy a virtual text file",
+                "move a b      Move or rename a file or folder",
+                "del <file>    Move a file to the virtual Recycle Bin",
+                "rmdir <dir>   Move a folder to the virtual Recycle Bin",
+                "hostname      Show virtual computer name",
+                "vol           Show virtual drive label",
                 "whoami        Show current user",
                 "systeminfo    Show simulator information",
                 "date / time   Show current date or time",
@@ -195,6 +216,57 @@
         readFile(name) {
             if (!name) return "Usage: type <filename>";
             return this.fs.readFile(this.resolve(name));
+        }
+
+        renamePath(source, newName) {
+            if (!source || !newName) return "Usage: ren <old-name> <new-name>";
+            const from = this.resolve(source);
+            const result = this.fs.rename(from, newName);
+            return "Renamed: " + result;
+        }
+
+        copyFile(source, destination) {
+            if (!source || !destination) return "Usage: copy <source-file> <destination-file>";
+            const from = this.resolve(source);
+            const to = this.resolve(destination);
+            const info = this.fs.getInfo(from);
+            if (info.type !== "file") return "COPY currently supports files only.";
+            this.fs.writeFile(to, this.fs.readFile(from));
+            return "        1 file(s) copied.";
+        }
+
+        movePath(source, destination) {
+            if (!source || !destination) return "Usage: move <source> <destination>";
+            const from = this.resolve(source);
+            let to = this.resolve(destination);
+            try {
+                const target = this.fs.getInfo(to);
+                if (target.type === "directory") {
+                    to = this.fs.normalizePath(to + "/" + from.split("/").pop());
+                }
+            } catch {
+                // A non-existing destination is treated as a new name/path.
+            }
+            const newName = to.split("/").pop();
+            const parent = to.slice(0, to.lastIndexOf("/")) || "/";
+            const oldParent = from.slice(0, from.lastIndexOf("/")) || "/";
+            if (parent !== oldParent) {
+                const info = this.fs.getInfo(from);
+                if (info.type !== "file") return "Moving folders between directories is not supported yet.";
+                this.fs.writeFile(to, this.fs.readFile(from));
+                this.fs.remove(from);
+            } else {
+                this.fs.rename(from, newName);
+            }
+            return "Moved: " + to;
+        }
+
+        removePath(target) {
+            if (!target) return "Usage: del <file> or rmdir <folder>";
+            const path = this.resolve(target);
+            if (path === "/") return "Access denied: the virtual root cannot be removed.";
+            this.fs.remove(path);
+            return "Moved to Recycle Bin: " + path;
         }
 
         systemInfo() {
