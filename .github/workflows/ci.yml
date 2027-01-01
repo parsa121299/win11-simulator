@@ -1,0 +1,79 @@
+name: Desktop Simulator CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate web app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check required entry files
+        run: |
+          test -f index.html
+          test -f app.js
+          test -f filesystem.js
+          test -f manifest.json
+
+      - name: Validate local assets referenced by index.html
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const tags = html.match(/<(?:script|link)\b[^>]*>/gi) || [];
+          const missing = [];
+
+          for (const tag of tags) {
+            const isScript = /^<script\b/i.test(tag);
+            const isLink = /^<link\b/i.test(tag);
+            const rel = (tag.match(/\brel=["']([^"']+)["']/i) || [])[1] || '';
+            if (!isScript && !(isLink && /stylesheet|manifest|icon/i.test(rel))) continue;
+
+            const attr = isScript ? 'src' : 'href';
+            const value = (tag.match(new RegExp('\\b' + attr + '=["\\']([^"\\']+)["\\']', 'i')) || [])[1];
+            if (!value || /^(?:https?:)?\/\//i.test(value) || /^(?:data:|mailto:|#|javascript:)/i.test(value)) continue;
+
+            const localPath = decodeURIComponent(value.split(/[?#]/, 1)[0]);
+            if (localPath && !fs.existsSync(path.resolve(localPath))) missing.push(value);
+          }
+
+          if (missing.length) {
+            console.error('Missing local assets:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log('All local script, stylesheet, manifest, and icon references exist.');
+          NODE
+
+      - name: Check JavaScript syntax
+        run: |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+          done < <(find . -type f -name '*.js' -not -path './.git/*' -not -path './node_modules/*' -print0)
+
+      - name: Validate JSON files
+        run: |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node -e "JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8'))" "$file"
+          done < <(find . -type f -name '*.json' -not -path './.git/*' -not -path './node_modules/*' -print0)
