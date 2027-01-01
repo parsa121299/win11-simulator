@@ -85,9 +85,10 @@
                         return this.movePath(args[0], args[1]);
                     case "del":
                     case "erase":
+                        return this.removePath(args[0], "file");
                     case "rmdir":
                     case "rd":
-                        return this.removePath(args[0]);
+                        return this.removePath(args[0], "directory");
                     case "cd":
                         return this.changeDirectory(args[0]);
                     case "dir":
@@ -261,10 +262,18 @@
             return "Moved: " + to;
         }
 
-        removePath(target) {
-            if (!target) return "Usage: del <file> or rmdir <folder>";
+        removePath(target, expectedType) {
+            if (!target) return expectedType === "directory"
+                ? "Usage: rmdir <folder>"
+                : "Usage: del <file>";
             const path = this.resolve(target);
             if (path === "/") return "Access denied: the virtual root cannot be removed.";
+            const info = this.fs.getInfo(path);
+            if (info.type !== expectedType) {
+                return expectedType === "directory"
+                    ? "The item is not a directory."
+                    : "The item is not a file. Use rmdir for folders.";
+            }
             this.fs.remove(path);
             return "Moved to Recycle Bin: " + path;
         }
