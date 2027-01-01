@@ -23,7 +23,7 @@
   input.id = "likoRestorePicker";
   host.append(input);
 
-  makeButton("likoBackupButton", "Backup", "Download a backup of the virtual LIKO file system", () => {
+  makeButton("likoBackupButton", "⇩", "Download a backup of the virtual LIKO file system", () => {
     try {
       const blob = new Blob([fs.exportBackup()], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -38,7 +38,7 @@
     }
   });
 
-  makeButton("likoRestoreButton", "Restore", "Restore the virtual file system from a JSON backup", () => input.click());
+  makeButton("likoRestoreButton", "↥", "Restore the virtual file system from a JSON backup", () => input.click());
 
   input.addEventListener("change", async () => {
     const file = input.files?.[0];
