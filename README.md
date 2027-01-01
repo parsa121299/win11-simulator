@@ -431,3 +431,11 @@ LIKOFileSystem.importBackup(backup);
 ```
 
 The repository CI also runs automated tests for backup/restore behavior and checks JavaScript syntax.
+
+## Version 2.2 — Keyboard Help Center
+
+- Open **Keyboard Help** from the Start menu to see the simulator's supported shortcuts.
+- Press `F1` anywhere on the desktop to open the help center.
+- The guide covers Start, active-window closing, context menus, browser address focus, and panel dismissal.
+- Shortcut descriptions are kept alongside the implementation so users can discover the available controls without guessing.
+
