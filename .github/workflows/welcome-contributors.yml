@@ -1,0 +1,45 @@
+name: Welcome New Contributors
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    name: Welcome first-time contributors
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send a friendly welcome
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const item = context.payload.issue || context.payload.pull_request;
+            if (!item) return;
+
+            const firstTimeAssociations = [
+              'FIRST_TIMER',
+              'FIRST_TIME_CONTRIBUTOR'
+            ];
+
+            if (!firstTimeAssociations.includes(item.author_association)) {
+              core.info('This author is not marked as a first-time contributor. Skipping.');
+              return;
+            }
+
+            const isPullRequest = Boolean(context.payload.pull_request);
+            const message = isPullRequest
+              ? 'Thanks for opening your first pull request here, @' + item.user.login + '! 🎉\n\nWe appreciate you taking the time to contribute. A maintainer will review it when possible. Welcome to the project!'
+              : 'Welcome, @' + item.user.login + '! 🎉\n\nThanks for opening your first issue here. Clear reports and ideas help this project improve. We appreciate your contribution!';
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: item.number,
+              body: message
+            });
