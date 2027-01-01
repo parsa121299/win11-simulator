@@ -23,3 +23,24 @@
 .live-pill{padding:7px 10px;border-radius:30px;background:#e4f8ee;color:#17824e;font-size:9px;font-weight:800}.live-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#20b86a;margin-inline-end:5px}
 .process-card h3{font-size:13px;margin:0 0 10px}.process-row{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid var(--border);font-size:12px}.process-row:last-child{border:0}.process-row small{color:var(--muted)}
 body.dark-mode .feature-app{background:#202b3d;color:#eaf1fb}body.dark-mode .calendar-card,body.dark-mode .calendar-side,body.dark-mode .monitor-stats article,body.dark-mode .process-card{background:#263348;border-color:#42516a}body.dark-mode .calendar-day{color:#eaf1fb}body.dark-mode .calendar-day.chosen{color:#fff}body.dark-mode .feature-secondary{background:#2a374c;color:#edf3ff}
+
+/* Keyboard help center */
+.help-content{padding:clamp(16px,3vw,26px);max-width:850px;margin:auto}
+.help-hero{display:flex;align-items:center;gap:16px;padding:18px;margin-bottom:18px;border:1px solid #d4e2f2;border-radius:16px;background:linear-gradient(135deg,#eef6ff,#f8fbff);color:#20344d}
+.help-hero>i{font-size:2rem;color:#2e9d83}
+.help-hero h2{margin:0 0 5px;font-size:1.25rem}
+.help-hero p,.help-note{margin:0;color:#60738a;line-height:1.8}
+.help-shortcut-list{display:grid;gap:9px}
+.help-shortcut{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid #dce5ef;border-radius:12px;background:#fff}
+.help-shortcut strong,.help-shortcut small{display:block}
+.help-shortcut small{margin-top:3px;color:#718096}
+.help-keys{display:flex;align-items:center;gap:5px;direction:ltr;white-space:nowrap}
+.help-keys kbd{padding:5px 9px;border:1px solid #cbd5e1;border-bottom-width:3px;border-radius:7px;background:#f1f5f9;color:#25364b;font:600 12px/1.2 inherit}
+.help-note{margin-top:16px;padding:12px 14px;border-inline-start:3px solid #2e9d83;background:#f1f8f7;border-radius:8px}
+@media(max-width:560px){.help-shortcut{align-items:flex-start;flex-direction:column}.help-keys{align-self:flex-end}}
+body.dark-mode .help-hero{background:linear-gradient(135deg,#1c3149,#19283a);border-color:#344b66;color:#e5eef9}
+body.dark-mode .help-hero p,body.dark-mode .help-note{color:#b7c6d8}
+body.dark-mode .help-shortcut{background:#172538;border-color:#34465c;color:#e5eef9}
+body.dark-mode .help-shortcut small{color:#aab9ca}
+body.dark-mode .help-keys kbd{background:#26384d;border-color:#4a6079;color:#f1f5f9}
+body.dark-mode .help-note{background:#17312f}
