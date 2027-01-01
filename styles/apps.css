@@ -35,7 +35,7 @@ body.dark-mode .feature-app{background:#202b3d;color:#eaf1fb}body.dark-mode .cal
 .help-shortcut strong,.help-shortcut small{display:block}
 .help-shortcut small{margin-top:3px;color:#718096}
 .help-keys{display:flex;align-items:center;gap:5px;direction:ltr;white-space:nowrap}
-.help-keys kbd{padding:5px 9px;border:1px solid #cbd5e1;border-bottom-width:3px;border-radius:7px;background:#f1f5f9;color:#25364b;font:600 12px/1.2 inherit}
+.help-keys kbd{padding:5px 9px;border:1px solid #cbd5e1;border-bottom-width:3px;border-radius:7px;background:#f1f5f9;color:#25364b;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2}
 .help-note{margin-top:16px;padding:12px 14px;border-inline-start:3px solid #2e9d83;background:#f1f8f7;border-radius:8px}
 @media(max-width:560px){.help-shortcut{align-items:flex-start;flex-direction:column}.help-keys{align-self:flex-end}}
 body.dark-mode .help-hero{background:linear-gradient(135deg,#1c3149,#19283a);border-color:#344b66;color:#e5eef9}
