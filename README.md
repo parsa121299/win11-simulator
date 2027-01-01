@@ -412,3 +412,22 @@ future improvements.
 - Reduced-motion support and responsive app layouts.
 
 Resource figures in Task Manager are illustrative only; this simulator does not read actual device CPU or memory usage.
+
+
+## Version 2.1 — Virtual File System Backups
+
+The virtual file system now supports portable JSON backups:
+
+- **Backup** on the taskbar exports the simulated files and folders to `liko-filesystem-backup.json`.
+- **Restore** lets you select a previously exported backup.
+- Restore validates the backup format before changing the current virtual file system and asks for confirmation.
+- The backup contains only the LIKO browser simulation data; it does not read or modify files on the real device.
+
+Developer API:
+
+```js
+const backup = LIKOFileSystem.exportBackup();
+LIKOFileSystem.importBackup(backup);
+```
+
+The repository CI also runs automated tests for backup/restore behavior and checks JavaScript syntax.
