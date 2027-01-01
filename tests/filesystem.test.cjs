@@ -1,0 +1,32 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+function bootFileSystem() {
+  const store = new Map();
+  const localStorage = {
+    getItem: key => store.has(key) ? store.get(key) : null,
+    setItem: (key, value) => store.set(key, String(value))
+  };
+  const window = {};
+  vm.runInNewContext(fs.readFileSync("filesystem.js", "utf8"), {
+    window, localStorage, console, Date, Math, JSON, Object, String, Error
+  });
+  return window.LIKOFileSystem;
+}
+
+test("virtual filesystem backup restores files and folders", () => {
+  const api = bootFileSystem();
+  api.createFolder("/Documents/Projects");
+  api.writeFile("/Documents/Projects/demo.txt", "hello LIKO");
+  const backup = api.exportBackup();
+  api.writeFile("/Documents/Projects/demo.txt", "changed");
+  api.importBackup(backup);
+  assert.equal(api.readFile("/Documents/Projects/demo.txt"), "hello LIKO");
+});
+
+test("virtual filesystem rejects invalid backup data", () => {
+  const api = bootFileSystem();
+  assert.throws(() => api.importBackup('{"kind":"not-a-backup"}'));
+});
