@@ -30,3 +30,10 @@ test("virtual filesystem rejects invalid backup data", () => {
   const api = bootFileSystem();
   assert.throws(() => api.importBackup('{"kind":"not-a-backup"}'));
 });
+
+test("virtual filesystem rejects malformed recycle-bin entries", () => {
+  const api = bootFileSystem();
+  const backup = JSON.parse(api.exportBackup());
+  backup.state.trash.push({ deletedAt: "now", originalPath: "/bad.txt", node: { type: "file" } });
+  assert.throws(() => api.importBackup(backup));
+});
