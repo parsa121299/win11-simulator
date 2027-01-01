@@ -1653,6 +1653,8 @@ function renderTerminal(body, record) {
     const form = $(".liko-cmd-form", body);
     const prompt = $(".liko-cmd-prompt", body);
     const shell = new LIKOCMD();
+    const commandHistory = [];
+    let historyIndex = 0;
 
     const print = (value = "") => {
         const line = document.createElement("div");
@@ -1672,6 +1674,8 @@ function renderTerminal(body, record) {
         event.preventDefault();
         const command = input.value.trim();
         if (!command) return;
+        commandHistory.push(command);
+        historyIndex = commandHistory.length;
 
         print(shell.getPrompt() + command);
         input.value = "";
@@ -1689,6 +1693,18 @@ function renderTerminal(body, record) {
         updatePrompt();
         body.scrollTop = body.scrollHeight;
         input.focus();
+    });
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "ArrowUp") {
+            event.preventDefault();
+            if (historyIndex > 0) historyIndex--;
+            input.value = commandHistory[historyIndex] || "";
+        } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            if (historyIndex < commandHistory.length) historyIndex++;
+            input.value = commandHistory[historyIndex] || "";
+        }
     });
 
     body.addEventListener("pointerdown", () => input.focus());
