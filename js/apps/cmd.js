@@ -300,12 +300,12 @@
         }
 
         calculate(expression) {
-            const source = String(expression || "").replace(/\\s/g, "");
-            if (!source || !/^[\\d.+*/%()\\-]+$/.test(source)) {
+            const source = String(expression || "").replace(/\s/g, "");
+            if (!source || !/^[\d.+*/%()-]+$/.test(source)) {
                 return "Usage: calc <numbers and + - * / %>";
             }
 
-            const tokens = source.match(/\\d+(?:\\.\\d+)?|[()+\\-*/%]/g) || [];
+            const tokens = source.match(/\d+(?:\.\d+)?|[()+*/%-]/g) || [];
             if (tokens.join("") !== source) return "Invalid expression.";
 
             let position = 0;
@@ -313,13 +313,13 @@
                 const token = tokens[position++];
                 if (token === "(") {
                     const value = addSub();
-                    if (tokens[position++] !== ")") throw new Error("括 پرانتزها درست نیست.");
+                    if (tokens[position++] !== ")") throw new Error("Mismatched parentheses.");
                     return value;
                 }
                 if (token === "-") return -primary();
                 if (token === "+") return primary();
                 const number = Number(token);
-                if (!Number.isFinite(number)) throw new Error("عدد نامعتبر است.");
+                if (!Number.isFinite(number)) throw new Error("Invalid number.");
                 return number;
             };
             const mulDiv = () => {
@@ -327,7 +327,7 @@
                 while (["*", "/", "%"].includes(tokens[position])) {
                     const op = tokens[position++];
                     const right = primary();
-                    if ((op === "/" || op === "%") && right === 0) throw new Error("تقسیم بر صفر مجاز نیست.");
+                    if ((op === "/" || op === "%") && right === 0) throw new Error("Division by zero is not allowed.");
                     value = op === "*" ? value * right : op === "/" ? value / right : value % right;
                 }
                 return value;
