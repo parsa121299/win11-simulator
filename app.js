@@ -70,7 +70,7 @@ const APPS = {
     },
 
     terminal: {
-        title: "Terminal",
+        title: "CMD",
         icon: "fa-solid fa-terminal",
         color: "#25344a"
     },
@@ -1639,7 +1639,7 @@ function renderRecycle(body) {
 function renderTerminal(body, record) {
     body.innerHTML = `
         <div class="liko-cmd">
-            <div class="liko-cmd-banner">Microsoft Windows [Version 11.0.19045.2006]<br>(c) Microsoft Corporation. All rights reserved.</div>
+            <div class="liko-cmd-banner">LIKO CMD — Windows Command Processor<br>Microsoft Windows [Version 11.0.19045.2006]<br>(c) Microsoft Corporation. All rights reserved.</div>
             <div class="liko-cmd-output" aria-live="polite"></div>
             <form class="liko-cmd-form" autocomplete="off">
                 <label class="liko-cmd-prompt"></label>
