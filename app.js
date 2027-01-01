@@ -1638,83 +1638,62 @@ function renderRecycle(body) {
 
 function renderTerminal(body) {
     body.innerHTML = `
-        <div style="
-            min-height:100%;
-            padding:18px;
-            background:#101722;
-            color:#b7f7ce;
-            font-family:Consolas,monospace;
-        ">
-            <div>LIKO Terminal [Web Simulator]</div>
-            <div style="color:#94a3b8;margin-top:5px">
-                Type help to see demo commands.
-            </div>
-
-            <div id="terminalOutput"
-                 style="white-space:pre-wrap;margin-top:16px"></div>
-
-            <form id="terminalForm"
-                  style="display:flex;gap:8px;margin-top:12px">
-                <span>LIKO&gt;</span>
-                <input id="terminalInput"
-                       autocomplete="off"
-                       style="
-                           flex:1;min-width:0;
-                           border:0;outline:0;
-                           background:transparent;color:#fff;
-                           font-family:inherit
-                       ">
+        <div class="liko-cmd">
+            <div class="liko-cmd-banner">Microsoft Windows [Version 11.0.19045.2006]<br>(c) Microsoft Corporation. All rights reserved.</div>
+            <div class="liko-cmd-output" aria-live="polite"></div>
+            <form class="liko-cmd-form" autocomplete="off">
+                <label class="liko-cmd-prompt"></label>
+                <input class="liko-cmd-input" spellcheck="false" autocomplete="off" autocapitalize="off">
             </form>
         </div>
     `;
 
-    const output = $("#terminalOutput", body);
-    const input = $("#terminalInput", body);
+    const output = $(".liko-cmd-output", body);
+    const input = $(".liko-cmd-input", body);
+    const form = $(".liko-cmd-form", body);
+    const prompt = $(".liko-cmd-prompt", body);
+    const shell = new LIKOCMD();
 
-    function print(text) {
-        output.textContent += `${text}\n`;
-    }
+    const print = (value = "") => {
+        const line = document.createElement("div");
+        line.textContent = String(value);
+        output.appendChild(line);
+    };
 
-    print("Welcome to LIKO Terminal.");
-    print("This is a safe demo terminal, not a real system shell.");
+    const updatePrompt = () => {
+        prompt.textContent = shell.getPrompt();
+    };
 
-    $("#terminalForm", body).addEventListener("submit", event => {
+    print("LIKO CMD آماده است. برای مشاهده دستورها help را وارد کن.");
+    print("این CMD فقط به فایل‌سیستم مجازی شبیه‌ساز دسترسی دارد.");
+    updatePrompt();
+
+    form.addEventListener("submit", event => {
         event.preventDefault();
-
         const command = input.value.trim();
-        input.value = "";
-
         if (!command) return;
 
-        print(`LIKO> ${command}`);
+        print(shell.getPrompt() + command);
+        input.value = "";
 
-        switch (command.toLowerCase()) {
-            case "help":
-                print("Commands: help, clear, date, about, apps");
-                break;
-
-            case "clear":
-                output.textContent = "";
-                break;
-
-            case "date":
-                print(new Date().toString());
-                break;
-
-            case "about":
-                print("LIKO Desktop Web Simulator v1.0");
-                break;
-
-            case "apps":
-                print(Object.keys(APPS).join(", "));
-                break;
-
-            default:
-                print("Command not found. Type help.");
+        const result = shell.execute(command);
+        if (result === "__CLEAR__") {
+            output.textContent = "";
+        } else if (result === "__EXIT__") {
+            closeWindow(record.id);
+            return;
+        } else if (result !== "") {
+            String(result).split("\\n").forEach(print);
         }
-    });
-}
 
+        updatePrompt();
+        body.scrollTop = body.scrollHeight;
+        input.focus();
+    });
+
+    body.addEventListener("pointerdown", () => input.focus());
+    input.focus();
+}
 
 /* ---------- ABOUT ---------- */
 
