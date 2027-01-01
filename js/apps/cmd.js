@@ -300,15 +300,54 @@
         }
 
         calculate(expression) {
-            const value = String(expression || "").trim();
-            if (!value || !/^[\d\s.+*/()%\-]+$/.test(value)) return "Usage: calc <numbers and + - * / %>";
+            const source = String(expression || "").replace(/\\s/g, "");
+            if (!source || !/^[\\d.+*/%()\\-]+$/.test(source)) {
+                return "Usage: calc <numbers and + - * / %>";
+            }
+
+            const tokens = source.match(/\\d+(?:\\.\\d+)?|[()+\\-*/%]/g) || [];
+            if (tokens.join("") !== source) return "Invalid expression.";
+
+            let position = 0;
+            const primary = () => {
+                const token = tokens[position++];
+                if (token === "(") {
+                    const value = addSub();
+                    if (tokens[position++] !== ")") throw new Error("括 پرانتزها درست نیست.");
+                    return value;
+                }
+                if (token === "-") return -primary();
+                if (token === "+") return primary();
+                const number = Number(token);
+                if (!Number.isFinite(number)) throw new Error("عدد نامعتبر است.");
+                return number;
+            };
+            const mulDiv = () => {
+                let value = primary();
+                while (["*", "/", "%"].includes(tokens[position])) {
+                    const op = tokens[position++];
+                    const right = primary();
+                    if ((op === "/" || op === "%") && right === 0) throw new Error("تقسیم بر صفر مجاز نیست.");
+                    value = op === "*" ? value * right : op === "/" ? value / right : value % right;
+                }
+                return value;
+            };
+            const addSub = () => {
+                let value = mulDiv();
+                while (tokens[position] === "+" || tokens[position] === "-") {
+                    const op = tokens[position++];
+                    const right = mulDiv();
+                    value = op === "+" ? value + right : value - right;
+                }
+                return value;
+            };
+
             try {
-                const tokens = value.match(/\d+(?:\.\d+)?|[()+\-*/%]/g) || [];
-                if (tokens.join("") !== value.replace(/\s/g, "")) return "Invalid expression.";
-                const result = Function('"use strict"; return (' + value + ')')();
-                return Number.isFinite(result) ? String(result) : "Math error.";
-            } catch {
-                return "Invalid expression.";
+                const result = addSub();
+                if (position !== tokens.length || !Number.isFinite(result)) return "Invalid expression.";
+                return String(result);
+            } catch (error) {
+                return error.message || "Invalid expression.";
             }
         }
 
