@@ -553,6 +553,49 @@
         };
     }
 
+    function validateDirectory(node, isRoot = false) {
+        if (!node || typeof node !== "object" ||
+            node.type !== "directory" ||
+            !node.children || typeof node.children !== "object" ||
+            Array.isArray(node.children)) return false;
+        if (isRoot && node.name !== "/") return false;
+        return Object.entries(node.children).every(([name, child]) => {
+            if (!name || name.includes("/") || !child || typeof child !== "object") return false;
+            if (child.name !== name || typeof child.id !== "string") return false;
+            if (child.type === "directory") return validateDirectory(child, false);
+            return child.type === "file" && typeof child.content === "string";
+        });
+    }
+
+    function exportBackup() {
+        return JSON.stringify({
+            app: "LIKO Desktop",
+            kind: "liko-filesystem-backup",
+            version: VERSION,
+            exportedAt: now(),
+            state
+        }, null, 2);
+    }
+
+    function importBackup(raw) {
+        let backup;
+        try {
+            backup = typeof raw === "string" ? JSON.parse(raw) : raw;
+        } catch {
+            throw new Error("فایل پشتیبان JSON معتبر نیست.");
+        }
+        if (!backup || backup.kind !== "liko-filesystem-backup" ||
+            backup.version !== VERSION || !backup.state ||
+            backup.state.version !== VERSION ||
+            !validateDirectory(backup.state.root, true) ||
+            !Array.isArray(backup.state.trash)) {
+            throw new Error("ساختار فایل پشتیبان با فایل‌سیستم LIKO سازگار نیست.");
+        }
+        state = backup.state;
+        save();
+        return getStats();
+    }
+
     function reset() {
         state = createInitialState();
         save();
@@ -574,6 +617,8 @@
         getTrash,
         restoreTrash,
         getStats,
+        exportBackup,
+        importBackup,
         reset
     });
 
