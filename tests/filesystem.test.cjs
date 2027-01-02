@@ -3,11 +3,14 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function bootFileSystem() {
+function bootFileSystem(options = {}) {
   const store = new Map();
   const localStorage = {
     getItem: key => store.has(key) ? store.get(key) : null,
-    setItem: (key, value) => store.set(key, String(value))
+    setItem: (key, value) => {
+      if (options.failWrites) throw new Error("Storage quota exceeded");
+      store.set(key, String(value));
+    }
   };
   const window = {};
   vm.runInNewContext(fs.readFileSync("filesystem.js", "utf8"), {
@@ -36,4 +39,18 @@ test("virtual filesystem rejects malformed recycle-bin entries", () => {
   const backup = JSON.parse(api.exportBackup());
   backup.state.trash.push({ deletedAt: "now", originalPath: "/bad.txt", node: { type: "file" } });
   assert.throws(() => api.importBackup(backup));
+});
+
+
+test("failed backup restore keeps the current filesystem unchanged", () => {
+  const options = { failWrites: false };
+  const api = bootFileSystem(options);
+  api.writeFile("/Documents/current.txt", "keep this file");
+  const backup = JSON.parse(api.exportBackup());
+  backup.state.root.children.Documents.children["current.txt"].content = "replacement";
+  backup.state.root.children.Documents.children["current.txt"].size = "replacement".length;
+
+  options.failWrites = true;
+  assert.throws(() => api.importBackup(backup), /ذخیره‌سازی فایل‌سیستم انجام نشد/);
+  assert.equal(api.readFile("/Documents/current.txt"), "keep this file");
 });

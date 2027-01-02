@@ -605,8 +605,16 @@
             !backup.state.trash.every(validateTrashItem)) {
             throw new Error("ساختار فایل پشتیبان با فایل‌سیستم LIKO سازگار نیست.");
         }
+        // Keep the current in-memory filesystem intact if browser storage
+        // rejects the imported backup (for example, when quota is exhausted).
+        const previousState = state;
         state = backup.state;
-        save();
+        try {
+            save();
+        } catch (error) {
+            state = previousState;
+            throw error;
+        }
         return getStats();
     }
 
